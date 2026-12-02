@@ -9,11 +9,8 @@ Full Stack Developer focused on business applications, APIs and cloud architectu
 
 ## Selected projects
 
-- **EkoTrack:** environmental commitments, ownership, evidence and audit history.
-- **WebhookLab:** signed event ingestion, deduplication and asynchronous retries.
-- **Portfolio:** interactive demos and architecture case studies.
+- **[EkoTrack](https://github.com/felipesariegom/fullstack-portfolio/blob/main/docs/ekotrack.md):** environmental commitments, ownership, evidence and audit history.
+- **[WebhookLab](https://github.com/felipesariegom/fullstack-portfolio/blob/main/docs/webhooklab.md):** signed event ingestion, deduplication and asynchronous retries.
+- **[Full Stack Portfolio](https://github.com/felipesariegom/fullstack-portfolio):** interactive demos, documented APIs, automated tests and architecture case studies.
 
 I build around real workflows and document the decisions that make a system understandable and maintainable.
-
-<!-- Replace project names with verified repository/demo URLs after publication.
-This file is a profile README draft; it has not been applied to the GitHub profile. -->
