@@ -1,0 +1,9 @@
+node_modules
+.venv
+.git
+dist
+.env
+**/__pycache__
+**/*.sqlite3
+backend/media
+artifacts
