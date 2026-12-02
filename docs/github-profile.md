@@ -2,6 +2,8 @@
 
 Full Stack Developer focused on business applications, APIs and cloud architecture.
 
+**[Explore my portfolio and interactive demos](https://felipesariegom.github.io/fullstack-portfolio/)**
+
 - **Frontend:** React, TypeScript
 - **Backend:** Python, Django REST Framework
 - **Data:** PostgreSQL, SQL Server

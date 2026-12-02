@@ -2,6 +2,8 @@
 
 Two working applications and a personal portfolio, built around environmental operations and reliable API integrations.
 
+**[Open portfolio](https://felipesariegom.github.io/fullstack-portfolio/)** · **[Try EkoTrack](https://felipesariegom.github.io/fullstack-portfolio/#ekotrack)** · **[Try WebhookLab](https://felipesariegom.github.io/fullstack-portfolio/#webhooklab)**
+
 **React · TypeScript · Django REST Framework · PostgreSQL · Celery · Redis · Docker · GitHub Actions**
 
 | Project        | Problem                                                                                 | Explore                                                          |

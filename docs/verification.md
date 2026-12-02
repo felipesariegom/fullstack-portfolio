@@ -1,6 +1,6 @@
 # Verification record
 
-Verified locally on 2026-12-02 (America/Santiago).
+Verified locally and in [GitHub Actions](https://github.com/felipesariegom/fullstack-portfolio/actions/runs/46996689887) on 2026-12-02 (America/Santiago).
 
 | Check                                    | Result                  |
 | ---------------------------------------- | ----------------------- |
@@ -16,11 +16,16 @@ Verified locally on 2026-12-02 (America/Santiago).
 
 The live smoke flow covers session login, list/create/update, authenticated evidence upload/download, signed event simulation, task processing and logout. Task execution in this check uses Celery eager mode; it does not validate a live Redis broker.
 
+## Published deployment
+
+- Portfolio and browser-only demos: https://felipesariegom.github.io/fullstack-portfolio/
+- GitHub Actions successfully ran the backend suite against PostgreSQL, frontend checks and desktop/mobile browser flows, built both container images, and deployed GitHub Pages.
+- The public demo uses fictional browser-local data. The Django API is available through the documented local stack; it is not hosted by GitHub Pages.
+
 ## Environment limits
 
-- Local backend tests ran with SQLite. PostgreSQL tests and container image builds are configured in CI but have not run locally because Docker Desktop's engine was not running.
+- Local backend tests ran with SQLite. PostgreSQL tests and both container image builds subsequently passed in GitHub Actions. Docker Desktop's engine was not running locally.
 - The built-in preview browser was unavailable. Visual inspection used screenshots from the project's installed Playwright browser; automated interaction tests ran on desktop and mobile emulation.
-- GitHub connection, remote CI execution and Pages deployment remain pending. A workflow file is not proof of a successful remote deployment.
 - Azure resources have not been provisioned.
 
 ## Optional live smoke check
