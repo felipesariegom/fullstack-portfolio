@@ -6,6 +6,8 @@ Two working applications and a personal portfolio, built around environmental op
 
 **React · TypeScript · Django REST Framework · PostgreSQL · Celery · Redis · Docker · GitHub Actions**
 
+**[Explore metrics](https://felipesariegom.github.io/fullstack-portfolio/#metrics)**: project completion, event volume over 7 or 30 days, filters, accessible chart tables and recorded event journeys. Use **Previsualizar skeleton** to inspect the loading design, or **Reproducir recorrido** to animate an event's recorded attempts without sending requests.
+
 | Project        | Problem                                                                                 | Explore                                                          |
 | -------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | **EkoTrack**   | Environmental commitments need clear ownership, deadlines, evidence and an audit trail. | [Case study](docs/ekotrack.md) · frontend route `/#ekotrack`     |
@@ -17,6 +19,8 @@ The public frontend runs **explicitly labelled browser-only demos** with fiction
 ![EkoTrack dashboard](docs/screenshots/ekotrack.png)
 
 [Portfolio screenshot](docs/screenshots/portfolio.png) · [WebhookLab screenshot](docs/screenshots/webhooklab.png)
+
+[Metrics dashboard](docs/screenshots/metrics.png) · [Metrics on mobile](docs/screenshots/metrics-mobile.png)
 
 ## Quick start: interactive demos
 

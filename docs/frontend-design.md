@@ -30,3 +30,11 @@ The brief explicitly requested glass dashboard design. The distinguishing elemen
 The navigation collapses on mobile, cards reflow, and tables and filter controls scroll within their containers. Dialogs trap focus, close with Escape and restore focus. Navigation and filter selection are exposed through ARIA. Status labels accompany colors. Theme tokens also reach portaled dialogs.
 
 Playwright covers the original user flows, API loading/error/retry, interactive chart filters, reduced motion, dialog focus and viewport containment on desktop and mobile. Updated screenshots are in `docs/screenshots/`.
+
+## Metrics workspace
+
+The `#metrics` route reuses the same in-memory or authenticated API records as EkoTrack and WebhookLab. It loads as a separate chunk with a Suspense skeleton. Project filters affect commitments; endpoint and 7/30-day filters affect events. Calendar buckets use the viewer's local time, include today and exclude future or invalid timestamps. Processing rates describe the current status of events received in the selected period, not their processing date. No historical completion dates are inferred from commitment status.
+
+Stacked project bars and daily event bars provide exact values through expandable tables. Empty datasets display zero counts and unavailable percentages. Browser-demo receipt dates are fictional examples distributed across a week; API receipt dates are used as stored.
+
+The event journey displays reception, recorded attempts ordered by attempt number and the current state. **Reproducir recorrido** animates these existing steps without changing data or sending API requests. Reduced motion presents the complete journey immediately. **Previsualizar skeleton** is an explicitly labelled design preview, separate from actual network loading.

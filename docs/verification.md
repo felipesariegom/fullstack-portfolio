@@ -29,6 +29,13 @@ The live smoke flow covers session login, list/create/update, authenticated evid
 - GitHub Actions successfully ran the backend suite against PostgreSQL, frontend checks and desktop/mobile browser flows, built both container images, and deployed GitHub Pages.
 - The public demo uses fictional browser-local data. The Django API is available through the documented local stack; it is not hosted by GitHub Pages.
 
+## Metrics workspace — 2026-12-03
+
+- Added the shared `#metrics` workspace with project/endpoint/calendar filters, chart data tables, an explicit skeleton preview and recorded-event playback.
+- Six frontend unit tests cover existing event logic plus metric aggregation, local calendar boundaries, future/invalid timestamps, empty datasets and immutable attempt ordering.
+- The browser suite now contains 28 desktop/mobile scenarios. New checks cover chart filters and tables, loading preview, normal/reduced-motion playback, absence of requests during playback, empty API datasets and shared session updates.
+- Inspected desktop/mobile metrics screenshots and regenerated dashboard documentation images.
+
 ## Environment limits
 
 - Local backend tests ran with SQLite. PostgreSQL tests and both container image builds subsequently passed in GitHub Actions. Docker Desktop's engine was not running locally.

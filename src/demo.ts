@@ -94,7 +94,9 @@ export const demoEndpoints: Endpoint[] = [
 ];
 export const demoEvents: Event[] = Array.from({ length: 7 }, (_, i) => {
   const ok = i !== 2 && i !== 4;
-  const stamp = new Date(Date.now() - i * 720000).toISOString();
+  const received = new Date();
+  received.setDate(received.getDate() - [0, 1, 1, 2, 3, 5, 6][i]);
+  const stamp = received.toISOString();
   return {
     id: i + 1,
     endpoint: demoEndpoints[i % 2].id,

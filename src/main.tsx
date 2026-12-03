@@ -4,7 +4,9 @@ import DashboardSkeleton from "./DashboardSkeleton";
 import "./styles.css";
 import "./glass.css";
 const App = lazy(() => import("./App"));
-const dashboard = ["#ekotrack", "#webhooklab"].includes(location.hash);
+const dashboard = ["#ekotrack", "#webhooklab", "#metrics"].includes(
+  location.hash,
+);
 if (dashboard) document.body.dataset.dashboard = location.hash.slice(1);
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

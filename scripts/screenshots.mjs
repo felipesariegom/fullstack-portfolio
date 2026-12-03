@@ -16,10 +16,14 @@ for (const [name, hash] of [
   ["portfolio", ""],
   ["ekotrack", "#ekotrack"],
   ["webhooklab", "#webhooklab"],
+  ["metrics", "#metrics"],
 ]) {
   await page.goto(base + hash);
   await page.locator("h1").waitFor();
-  if (hash) await page.locator(".overview").waitFor();
+  if (hash)
+    await page
+      .locator(hash === "#metrics" ? ".analytics-grid" : ".overview")
+      .waitFor();
   await page.screenshot({
     path: "docs/screenshots/" + name + ".png",
     fullPage: true,
@@ -31,6 +35,19 @@ await page.goto(base + "#ekotrack");
 await page.locator(".overview").waitFor();
 await page.screenshot({
   path: "docs/screenshots/ekotrack-mobile.png",
+  fullPage: true,
+  animations: "disabled",
+});
+await page.goto(base + "#metrics");
+await page.locator(".analytics-grid").waitFor();
+await page.screenshot({
+  path: "docs/screenshots/metrics-mobile.png",
+  fullPage: true,
+  animations: "disabled",
+});
+await page.getByRole("button", { name: "Previsualizar skeleton" }).click();
+await page.screenshot({
+  path: "docs/screenshots/metrics-skeleton.png",
   fullPage: true,
   animations: "disabled",
 });

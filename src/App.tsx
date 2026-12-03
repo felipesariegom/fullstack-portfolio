@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useEffect,
   useRef,
   useState,
@@ -7,6 +9,7 @@ import {
 } from "react";
 import {
   Activity,
+  BarChart3,
   CheckCircle2,
   ChevronRight,
   Code2,
@@ -40,6 +43,7 @@ import Portfolio from "./Portfolio";
 import { createPortal } from "react-dom";
 import DashboardSkeleton from "./DashboardSkeleton";
 import { DashboardOverview } from "./DashboardOverview";
+const MetricsDashboard = lazy(() => import("./MetricsDashboard"));
 
 const github = "https://github.com/felipesariegom";
 const statusLabels: Record<string, string> = {
@@ -55,10 +59,12 @@ const formatDate = (s: string) =>
     day: "2-digit",
     month: "short",
   });
-type Page = "portfolio" | "ekotrack" | "webhooklab";
+type Page = "portfolio" | "ekotrack" | "webhooklab" | "metrics";
 function currentPage(): Page {
   const page = location.hash.slice(1);
-  return page === "ekotrack" || page === "webhooklab" ? page : "portfolio";
+  return page === "ekotrack" || page === "webhooklab" || page === "metrics"
+    ? page
+    : "portfolio";
 }
 function Badge({ status }: { status: string }) {
   return (
@@ -217,7 +223,9 @@ export default function App() {
       setSelectedCommitment(null);
       setSelectedEvent(null);
       if (
-        ["ekotrack", "webhooklab", "portfolio"].includes(location.hash.slice(1))
+        ["ekotrack", "webhooklab", "portfolio", "metrics"].includes(
+          location.hash.slice(1),
+        )
       )
         window.scrollTo(0, 0);
     };
@@ -250,7 +258,7 @@ export default function App() {
     }
   }
   useEffect(() => {
-    if (!live || page !== "webhooklab") return;
+    if (!live || (page !== "webhooklab" && page !== "metrics")) return;
     const timer = setInterval(() => {
       list<Event>("webhooklab/events/")
         .then(setEvents)
@@ -528,6 +536,12 @@ export default function App() {
     (item) => item.status === "completed",
   ).length;
   const overdue = commitments.filter(isOverdue).length;
+  const pageName =
+    page === "metrics"
+      ? "Métricas"
+      : page === "ekotrack"
+        ? "EkoTrack"
+        : "WebhookLab";
   const showFilter = (value: string) => {
     setFilter(value);
     setProjectFilter("all");
@@ -552,7 +566,7 @@ export default function App() {
           document.getElementById("records")?.focus();
         }}
       >
-        Saltar al registro
+        {page === "metrics" ? "Saltar a las métricas" : "Saltar al registro"}
       </a>
       {menu && (
         <button
@@ -568,11 +582,25 @@ export default function App() {
       >
         <a href="#portfolio" className="side-brand">
           <span className="brand-square">
-            {page === "ekotrack" ? <Leaf size={23} /> : <Workflow size={23} />}
+            {page === "metrics" ? (
+              <BarChart3 size={23} />
+            ) : page === "ekotrack" ? (
+              <Leaf size={23} />
+            ) : (
+              <Workflow size={23} />
+            )}
           </span>
-          {page === "ekotrack" ? "EkoTrack" : "WebhookLab"}
+          {pageName}
         </a>
         <p className="nav-label">Tu espacio de trabajo</p>
+        <a
+          aria-current={page === "metrics" ? "page" : undefined}
+          className={page === "metrics" ? "active" : ""}
+          href="#metrics"
+        >
+          <BarChart3 size={19} />
+          Métricas
+        </a>
         <a
           aria-current={page === "ekotrack" ? "page" : undefined}
           className={page === "ekotrack" ? "active" : ""}
@@ -618,7 +646,7 @@ export default function App() {
             </button>
             <span>Portafolio</span>
             <ChevronRight size={15} />
-            <strong>{page === "ekotrack" ? "EkoTrack" : "WebhookLab"}</strong>
+            <strong>{pageName}</strong>
           </div>
           <div className="header-account">
             <span className={"mode " + (live ? "live" : "")}>
@@ -664,35 +692,43 @@ export default function App() {
           <div className="page-title">
             <div>
               <p className="eyebrow">
-                {page === "ekotrack"
-                  ? "Gestión ambiental"
-                  : "Observabilidad de integraciones"}
+                {page === "metrics"
+                  ? "Visión general"
+                  : page === "ekotrack"
+                    ? "Gestión ambiental"
+                    : "Observabilidad de integraciones"}
               </p>
               <h1>
-                {page === "ekotrack"
-                  ? "Cada compromiso cuenta."
-                  : "Cada evento tiene una historia."}
+                {page === "metrics"
+                  ? "El pulso de tus proyectos."
+                  : page === "ekotrack"
+                    ? "Cada compromiso cuenta."
+                    : "Cada evento tiene una historia."}
               </h1>
               <p>
-                {page === "ekotrack"
-                  ? "Organiza tus proyectos y mantén el cumplimiento a la vista."
-                  : "Inspecciona eventos, identifica fallos y sigue cada intento."}
+                {page === "metrics"
+                  ? "Conecta los números con el trabajo que hay detrás."
+                  : page === "ekotrack"
+                    ? "Organiza tus proyectos y mantén el cumplimiento a la vista."
+                    : "Inspecciona eventos, identifica fallos y sigue cada intento."}
               </p>
             </div>
-            <button
-              className="button primary"
-              onClick={() =>
-                setModal(page === "ekotrack" ? "commitment" : "simulate")
-              }
-              disabled={
-                page === "ekotrack"
-                  ? !projects.some((p) => !live || p.owner === user?.id)
-                  : !endpoints.length
-              }
-            >
-              <Plus size={18} />
-              {page === "ekotrack" ? "Nuevo compromiso" : "Simular evento"}
-            </button>
+            {page !== "metrics" && (
+              <button
+                className="button primary"
+                onClick={() =>
+                  setModal(page === "ekotrack" ? "commitment" : "simulate")
+                }
+                disabled={
+                  page === "ekotrack"
+                    ? !projects.some((p) => !live || p.owner === user?.id)
+                    : !endpoints.length
+                }
+              >
+                <Plus size={18} />
+                {page === "ekotrack" ? "Nuevo compromiso" : "Simular evento"}
+              </button>
+            )}
           </div>
           {error && (
             <div role="alert" className="error">
@@ -709,6 +745,15 @@ export default function App() {
           <div className="dashboard-content" aria-busy={loading} key={page}>
             {loading ? (
               <DashboardSkeleton />
+            ) : page === "metrics" ? (
+              <Suspense fallback={<DashboardSkeleton />}>
+                <MetricsDashboard
+                  projects={projects}
+                  commitments={commitments}
+                  endpoints={endpoints}
+                  events={events}
+                />
+              </Suspense>
             ) : (
               <>
                 <DashboardOverview
