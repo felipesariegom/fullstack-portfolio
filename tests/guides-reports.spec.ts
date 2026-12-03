@@ -34,10 +34,7 @@ test("guided event updates metrics, survives navigation and removes only its rec
   ).toBeVisible();
   if (isMobile)
     await page.getByRole("button", { name: "Abrir menú", exact: true }).click();
-  await page
-    .locator(".sidebar")
-    .getByRole("link", { name: "Métricas", exact: true })
-    .click();
+  await page.locator('.sidebar > a[href="#metrics"]').click();
   await page.getByText("Escenarios guiados", { exact: true }).click();
   await expect(
     page.getByText("Recorrido completado", { exact: true }),
