@@ -9,6 +9,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run src",
     "test:e2e": "playwright test",
+    "test:visual": "playwright test --config playwright.visual.config.ts",
     "format": "prettier --write src tests scripts *.json *.ts *.html *.yaml .github docs README.md",
     "format:check": "prettier --check src tests scripts *.json *.ts *.html *.yaml .github docs README.md"
   },

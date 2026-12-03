@@ -53,7 +53,7 @@ test("an empty API dataset shows honest zero and unavailable states", async ({
       .getByRole("article", { name: "Eventos del periodo" })
       .locator("strong"),
   ).toHaveText("0");
-  await expect(page.getByLabel("Evento para visualizar")).toBeDisabled();
+  await expect(page.getByLabel("Selecciona un evento")).toBeDisabled();
   await expect(
     page.getByText("Sin eventos en este periodo.", { exact: false }),
   ).toBeVisible();
@@ -126,7 +126,7 @@ test("event journey uses recorded attempts and finishes with reduced motion", as
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#metrics");
-  await page.getByLabel("Evento para visualizar").selectOption("5");
+  await page.getByLabel("Selecciona un evento").selectOption("5");
   const journey = page.getByRole("list", { name: "Recorrido del evento" });
   await expect(journey.getByRole("listitem")).toHaveCount(7);
   await expect(journey).toContainText("Intento 5");

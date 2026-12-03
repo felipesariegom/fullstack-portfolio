@@ -12,6 +12,7 @@ const page = await browser.newPage({
   viewport: { width: 1440, height: 1000 },
   deviceScaleFactor: 1,
 });
+await page.clock.setFixedTime(new Date("2026-12-03T12:00:00Z"));
 for (const [name, hash] of [
   ["portfolio", ""],
   ["ekotrack", "#ekotrack"],
@@ -48,6 +49,29 @@ await page.screenshot({
 await page.getByRole("button", { name: "Previsualizar skeleton" }).click();
 await page.screenshot({
   path: "docs/screenshots/metrics-skeleton.png",
+  fullPage: true,
+  animations: "disabled",
+});
+await page.getByRole("button", { name: "Volver a las métricas" }).click();
+await page.getByText("Escenarios guiados", { exact: true }).click();
+await page
+  .getByRole("button", { name: "Crear evento de prueba", exact: true })
+  .click();
+await page
+  .getByRole("button", { name: "Simular primer intento", exact: true })
+  .click();
+await page
+  .getByRole("button", { name: "Procesar reintento", exact: true })
+  .click();
+await page.getByText("Descargar reportes", { exact: true }).click();
+await page.screenshot({
+  path: "docs/screenshots/guided-recovery-mobile.png",
+  fullPage: true,
+  animations: "disabled",
+});
+await page.setViewportSize({ width: 1440, height: 1000 });
+await page.screenshot({
+  path: "docs/screenshots/guided-recovery.png",
   fullPage: true,
   animations: "disabled",
 });

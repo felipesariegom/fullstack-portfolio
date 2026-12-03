@@ -4,6 +4,7 @@ import {
   calendarKey,
   eventJourney,
   eventMetrics,
+  eventTypeLabel,
   projectMetrics,
 } from "./metrics";
 
@@ -61,5 +62,10 @@ describe("metrics aggregation", () => {
     ]);
     expect(event.attempts[0].number).toBe(5);
     expect(journey.filter((step) => step.tone === "failure")).toHaveLength(6);
+  });
+  it("translates event types into readable Spanish labels", () => {
+    expect(eventTypeLabel("shipment.updated")).toBe("Envío actualizado");
+    expect(eventTypeLabel("invoice.created")).toBe("Factura creada");
+    expect(eventTypeLabel("unknown.event")).toBe("Unknown Event");
   });
 });

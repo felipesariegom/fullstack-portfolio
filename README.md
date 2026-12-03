@@ -8,6 +8,8 @@ Two working applications and a personal portfolio, built around environmental op
 
 **[Explore metrics](https://felipesariegom.github.io/fullstack-portfolio/#metrics)**: project completion, event volume over 7 or 30 days, filters, accessible chart tables and recorded event journeys. Use **Previsualizar skeleton** to inspect the loading design, or **Reproducir recorrido** to animate an event's recorded attempts without sending requests.
 
+The metrics workspace also includes guided recovery scenarios for a failed webhook and an overdue commitment, plus CSV downloads for the filtered summary, commitments and events. The scenarios are clearly labelled as fictitious and can be removed without affecting the other demo records.
+
 | Project        | Problem                                                                                 | Explore                                                          |
 | -------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | **EkoTrack**   | Environmental commitments need clear ownership, deadlines, evidence and an audit trail. | [Case study](docs/ekotrack.md) · frontend route `/#ekotrack`     |

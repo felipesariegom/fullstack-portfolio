@@ -11,8 +11,20 @@ import {
 import type { Commitment, Endpoint, Event, Project } from "./types";
 import { isOverdue } from "./demo";
 import DashboardSkeleton from "./DashboardSkeleton";
-import { eventJourney, eventMetrics, projectMetrics } from "./metrics";
+import {
+  eventJourney,
+  eventMetrics,
+  eventTypeLabel,
+  projectMetrics,
+} from "./metrics";
 import "./metrics.css";
+import GuidedScenarios from "./GuidedScenarios";
+import ReportDownloads from "./ReportDownloads";
+import {
+  SCENARIO_COMMITMENT_ID,
+  SCENARIO_EVENT_ID,
+  type ScenarioKind,
+} from "./scenarios";
 
 function EventChart({
   daily,
@@ -176,11 +188,15 @@ export default function MetricsDashboard({
   commitments,
   endpoints,
   events,
+  live,
+  onScenarioAction,
 }: {
   projects: Project[];
   commitments: Commitment[];
   endpoints: Endpoint[];
   events: Event[];
+  live: boolean;
+  onScenarioAction: (kind: ScenarioKind, action: "next" | "reset") => void;
 }) {
   const [days, setDays] = useState(7);
   const [project, setProject] = useState("all");
@@ -229,6 +245,25 @@ export default function MetricsDashboard({
         </div>
       ) : (
         <>
+          <GuidedScenarios
+            live={live}
+            commitment={commitments.find(
+              (item) => item.id === SCENARIO_COMMITMENT_ID,
+            )}
+            event={events.find((item) => item.id === SCENARIO_EVENT_ID)}
+            canCreateCommitment={projects.length > 0}
+            canCreateEvent={endpoints.length > 0}
+            onAction={(kind, action) => {
+              setProject("all");
+              setEndpoint("all");
+              setDays(7);
+              if (kind === "event")
+                setSelectedEvent(
+                  action === "reset" ? "" : String(SCENARIO_EVENT_ID),
+                );
+              onScenarioAction(kind, action);
+            }}
+          />
           <div className="analytics-filters">
             <label>
               Proyecto de EkoTrack
@@ -269,6 +304,20 @@ export default function MetricsDashboard({
               </select>
             </label>
           </div>
+          <ReportDownloads
+            context={{
+              commitments: selectedCommitments,
+              events: selected,
+              project:
+                projects.find((item) => String(item.id) === project)?.name ??
+                "Todos los proyectos",
+              endpoint:
+                endpoints.find((item) => item.id === endpoint)?.name ??
+                "Todos los endpoints",
+              days,
+              live,
+            }}
+          />
           <div
             className="metrics analytics-metrics"
             aria-live="polite"
@@ -479,7 +528,7 @@ export default function MetricsDashboard({
               </div>
             </div>
             <label className="event-picker">
-              Evento para visualizar
+              Selecciona un evento
               <select
                 disabled={!selected.length}
                 value={event?.id ?? ""}
@@ -490,7 +539,8 @@ export default function MetricsDashboard({
                 )}
                 {selected.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.external_id} · {item.event_type}
+                    {eventTypeLabel(item.event_type)} · {item.endpoint_name} —
+                    ID {item.external_id}
                   </option>
                 ))}
               </select>

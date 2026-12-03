@@ -1,6 +1,173 @@
 .analytics {
   outline-offset: 6px;
 }
+.guided-scenarios,
+.report-downloads {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 26px;
+}
+.guided-scenarios > summary,
+.report-downloads > summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  cursor: pointer;
+  padding: 18px 20px;
+  font-size: 0.9375rem;
+  list-style: none;
+}
+.guided-scenarios > summary::-webkit-details-marker,
+.report-downloads > summary::-webkit-details-marker {
+  display: none;
+}
+.guided-scenarios > summary::after,
+.report-downloads > summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 1.25rem;
+  color: var(--accent);
+}
+.guided-scenarios[open] > summary::after,
+.report-downloads[open] > summary::after {
+  content: "−";
+}
+.guided-scenarios summary > svg,
+.report-downloads summary > svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.guided-scenarios summary small,
+.report-downloads summary small {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.guided-scenarios summary:focus-visible,
+.report-downloads summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 16px;
+}
+.guide-body,
+.report-body {
+  padding: 4px 22px 24px;
+}
+.guide-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 20px 0 28px;
+}
+.guide-options button {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: left;
+  background: #0d213240;
+}
+.guide-options button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.guide-options strong {
+  font-weight: 550;
+  font-size: 1rem;
+}
+.guide-options span {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.guide-steps {
+  display: flex;
+  gap: 18px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+}
+.guide-steps li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.guide-steps li > span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  transition: background 200ms ease;
+}
+.guide-steps .guide-step-done {
+  color: #edf5fa;
+}
+.guide-steps .guide-step-done > span {
+  background: #6bdfba20;
+  color: var(--accent);
+  border-color: #6bdfba60;
+}
+.guide-steps li[aria-current="step"] > span {
+  box-shadow: 0 0 0 4px #6bdfba10;
+}
+.guide-explanation {
+  font-size: 0.9375rem;
+  color: #d2e3ed;
+  min-height: 3em;
+  max-width: 75ch;
+}
+.guide-actions,
+.report-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.guide-complete {
+  color: var(--accent);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.9375rem;
+}
+.report-footnote {
+  margin: 20px 0 0;
+}
+.report-notice {
+  color: var(--accent);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  margin: 20px 0 0;
+}
+@media (max-width: 700px) {
+  .guided-scenarios summary small,
+  .report-downloads summary small {
+    display: none;
+  }
+  .guide-body,
+  .report-body {
+    padding: 4px 16px 20px;
+  }
+  .guide-options {
+    grid-template-columns: 1fr;
+  }
+  .guide-steps {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .guide-actions .button,
+  .report-buttons .button {
+    width: 100%;
+    white-space: normal;
+  }
+}
 .analytics-toolbar,
 .analytics-heading,
 .analytics-panel-head,

@@ -1,0 +1,41 @@
+name: Review visual baselines
+on:
+  workflow_dispatch:
+    inputs:
+      update:
+        description: Generate candidate baselines for review (does not commit them)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "11.25.0"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Compare committed screenshots
+        if: ${{ !inputs.update }}
+        run: pnpm exec playwright test --config playwright.visual.config.ts
+      - name: Generate candidate screenshots
+        if: ${{ inputs.update }}
+        run: pnpm exec playwright test --config playwright.visual.config.ts --update-snapshots=all
+      - uses: actions/upload-artifact@v4
+        if: ${{ success() && inputs.update }}
+        with:
+          name: visual-baselines
+          path: tests/visual/baselines/
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-diffs
+          path: test-results/visual/

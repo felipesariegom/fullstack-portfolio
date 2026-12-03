@@ -106,3 +106,14 @@ export function eventJourney(event: Event) {
     },
   ];
 }
+
+export function eventTypeLabel(type: string): string {
+  return (
+    {
+      "shipment.updated": "Envío actualizado",
+      "invoice.created": "Factura creada",
+      "demo.recovery": "Recuperación de evento",
+    }[type] ??
+    type.replace(/[._-]+/g, " ").replace(/\b\w/g, (char) => char.toUpperCase())
+  );
+}

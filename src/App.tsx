@@ -43,6 +43,13 @@ import Portfolio from "./Portfolio";
 import { createPortal } from "react-dom";
 import DashboardSkeleton from "./DashboardSkeleton";
 import { DashboardOverview } from "./DashboardOverview";
+import {
+  nextScenarioCommitment,
+  nextScenarioEvent,
+  SCENARIO_COMMITMENT_ID,
+  SCENARIO_EVENT_ID,
+  type ScenarioKind,
+} from "./scenarios";
 const MetricsDashboard = lazy(() => import("./MetricsDashboard"));
 
 const github = "https://github.com/felipesariegom";
@@ -497,6 +504,42 @@ export default function App() {
         );
     });
   }
+  function scenarioAction(kind: ScenarioKind, action: "next" | "reset") {
+    if (live) return;
+    if (kind === "commitment") {
+      if (action === "reset")
+        setCommitments((items) =>
+          items.filter((item) => item.id !== SCENARIO_COMMITMENT_ID),
+        );
+      else if (projects[0])
+        setCommitments((items) => {
+          const next = nextScenarioCommitment(
+            items.find((item) => item.id === SCENARIO_COMMITMENT_ID),
+            projects[0],
+          );
+          return [
+            next,
+            ...items.filter((item) => item.id !== SCENARIO_COMMITMENT_ID),
+          ];
+        });
+    } else {
+      if (action === "reset")
+        setEvents((items) =>
+          items.filter((item) => item.id !== SCENARIO_EVENT_ID),
+        );
+      else if (endpoints[0])
+        setEvents((items) => {
+          const next = nextScenarioEvent(
+            items.find((item) => item.id === SCENARIO_EVENT_ID),
+            endpoints[0],
+          );
+          return [
+            next,
+            ...items.filter((item) => item.id !== SCENARIO_EVENT_ID),
+          ];
+        });
+    }
+  }
   async function logout() {
     await run(async () => {
       await api("auth/logout/", { method: "POST" });
@@ -752,6 +795,8 @@ export default function App() {
                   commitments={commitments}
                   endpoints={endpoints}
                   events={events}
+                  live={live}
+                  onScenarioAction={scenarioAction}
                 />
               </Suspense>
             ) : (

@@ -35,6 +35,8 @@ The live smoke flow covers session login, list/create/update, authenticated evid
 - Six frontend unit tests cover existing event logic plus metric aggregation, local calendar boundaries, future/invalid timestamps, empty datasets and immutable attempt ordering.
 - The browser suite now contains 28 desktop/mobile scenarios. New checks cover chart filters and tables, loading preview, normal/reduced-motion playback, absence of requests during playback, empty API datasets and shared session updates.
 - Inspected desktop/mobile metrics screenshots and regenerated dashboard documentation images.
+- Added 9 committed visual baselines for EkoTrack, WebhookLab, Metrics and the metrics skeleton on desktop/mobile, plus the desktop guided scenario. The manual visual workflow stores candidate updates as artifacts for review.
+- Added guided demo scenarios, safe CSV exports, 13 unit tests and new browser coverage for scenario transitions, cleanup, download scope and API-mode safeguards.
 
 ## Environment limits
 

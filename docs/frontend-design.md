@@ -38,3 +38,7 @@ The `#metrics` route reuses the same in-memory or authenticated API records as E
 Stacked project bars and daily event bars provide exact values through expandable tables. Empty datasets display zero counts and unavailable percentages. Browser-demo receipt dates are fictional examples distributed across a week; API receipt dates are used as stored.
 
 The event journey displays reception, recorded attempts ordered by attempt number and the current state. **Reproducir recorrido** animates these existing steps without changing data or sending API requests. Reduced motion presents the complete journey immediately. **Previsualizar skeleton** is an explicitly labelled design preview, separate from actual network loading.
+
+Guided scenarios are an instructional layer inside the metrics workspace. One path takes a failed webhook from receipt through HTTP 503 to a successful retry; the other takes an overdue commitment through active work to completion. Scenario records use reserved demo IDs, are removable, and are disabled for authenticated API sessions. CSV reports include the current scope, source, timezone and generation timestamp; every field is quoted and formula prefixes are neutralized for safe spreadsheet opening.
+
+Visual regression baselines cover both dashboard sizes, the metrics skeleton and the desktop guided scenario. The mobile dashboard baselines remain the primary responsive checks; the auxiliary guided scenario capture is intentionally desktop only because its expanded instructional state is not a product viewport.
