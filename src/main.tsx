@@ -1,9 +1,27 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
-import App from "./App";
+import DashboardSkeleton from "./DashboardSkeleton";
 import "./styles.css";
+import "./glass.css";
+const App = lazy(() => import("./App"));
+const dashboard = ["#ekotrack", "#webhooklab"].includes(location.hash);
+if (dashboard) document.body.dataset.dashboard = location.hash.slice(1);
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    <Suspense
+      fallback={
+        dashboard ? (
+          <main className="initial-loading">
+            <DashboardSkeleton />
+          </main>
+        ) : (
+          <p role="status" className="initial-loading">
+            Cargando portafolio…
+          </p>
+        )
+      }
+    >
+      <App />
+    </Suspense>
   </React.StrictMode>,
 );

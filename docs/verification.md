@@ -18,6 +18,13 @@ The live smoke flow covers session login, list/create/update, authenticated evid
 
 ## Published deployment
 
+### Glass dashboard revision — 2026-12-03
+
+- Applied Anthropic's `frontend-design` skill to EkoTrack and WebhookLab; see [design decisions](frontend-design.md).
+- TypeScript, production build and 3 frontend unit tests passed locally.
+- The 16 desktop/mobile browser scenarios cover the existing flows plus API skeleton/error/retry, chart filters, reduced motion, dialog focus and project navigation. All scenarios passed locally, with navigation rechecked after correcting its test selector.
+- Reviewed updated desktop and mobile screenshots. The skeleton uses actual chunk/API loading; the public demo does not require a hosted backend.
+
 - Portfolio and browser-only demos: https://felipesariegom.github.io/fullstack-portfolio/
 - GitHub Actions successfully ran the backend suite against PostgreSQL, frontend checks and desktop/mobile browser flows, built both container images, and deployed GitHub Pages.
 - The public demo uses fictional browser-local data. The Django API is available through the documented local stack; it is not hosted by GitHub Pages.

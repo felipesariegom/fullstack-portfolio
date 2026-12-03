@@ -38,6 +38,8 @@ import {
 import { api, list } from "./api";
 import Portfolio from "./Portfolio";
 import { createPortal } from "react-dom";
+import DashboardSkeleton from "./DashboardSkeleton";
+import { DashboardOverview } from "./DashboardOverview";
 
 const github = "https://github.com/felipesariegom";
 const statusLabels: Record<string, string> = {
@@ -199,12 +201,18 @@ export default function App() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [menu, setMenu] = useState(false);
+  useEffect(() => {
+    if (page === "portfolio") delete document.body.dataset.dashboard;
+    else document.body.dataset.dashboard = page;
+  }, [page]);
   useEffect(() => {
     const change = () => {
       setPage(currentPage());
       setSearch("");
       setFilter("all");
+      setProjectFilter("all");
       setMenu(false);
       setSelectedCommitment(null);
       setSelectedEvent(null);
@@ -223,18 +231,23 @@ export default function App() {
     }
   }, [notice]);
   async function refresh() {
-    const [p, c, en, ev, m] = await Promise.all([
-      list<Project>("ekotrack/projects/"),
-      list<Commitment>("ekotrack/commitments/"),
-      list<Endpoint>("webhooklab/endpoints/"),
-      list<Event>("webhooklab/events/"),
-      api<{ id: number; name: string }[]>("ekotrack/members/"),
-    ]);
-    setProjects(p);
-    setCommitments(c);
-    setEndpoints(en);
-    setEvents(ev);
-    setMembers(m);
+    setLoading(true);
+    try {
+      const [p, c, en, ev, m] = await Promise.all([
+        list<Project>("ekotrack/projects/"),
+        list<Commitment>("ekotrack/commitments/"),
+        list<Endpoint>("webhooklab/endpoints/"),
+        list<Event>("webhooklab/events/"),
+        api<{ id: number; name: string }[]>("ekotrack/members/"),
+      ]);
+      setProjects(p);
+      setCommitments(c);
+      setEndpoints(en);
+      setEvents(ev);
+      setMembers(m);
+    } finally {
+      setLoading(false);
+    }
   }
   useEffect(() => {
     if (!live || page !== "webhooklab") return;
@@ -515,23 +528,64 @@ export default function App() {
     (item) => item.status === "completed",
   ).length;
   const overdue = commitments.filter(isOverdue).length;
+  const showFilter = (value: string) => {
+    setFilter(value);
+    setProjectFilter("all");
+    setSearch("");
+    document.getElementById("records")?.focus({ preventScroll: true });
+    document.getElementById("records")?.scrollIntoView({
+      block: "start",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  };
   return (
     <div
       className={"app-shell " + (page === "webhooklab" ? "webhook-theme" : "")}
     >
-      <aside className={"sidebar " + (menu ? "open" : "")}>
+      <a
+        className="skip-link"
+        href="#records"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("records")?.focus();
+        }}
+      >
+        Saltar al registro
+      </a>
+      {menu && (
+        <button
+          className="menu-scrim"
+          aria-label="Cerrar menú"
+          onClick={() => setMenu(false)}
+        />
+      )}
+      <aside
+        id="workspace-navigation"
+        aria-label="Navegación de proyectos"
+        className={"sidebar " + (menu ? "open" : "")}
+      >
         <a href="#portfolio" className="side-brand">
           <span className="brand-square">
             {page === "ekotrack" ? <Leaf size={23} /> : <Workflow size={23} />}
           </span>
           {page === "ekotrack" ? "EkoTrack" : "WebhookLab"}
         </a>
-        <p className="nav-label">ESPACIO DE TRABAJO</p>
-        <a className={page === "ekotrack" ? "active" : ""} href="#ekotrack">
+        <p className="nav-label">Tu espacio de trabajo</p>
+        <a
+          aria-current={page === "ekotrack" ? "page" : undefined}
+          className={page === "ekotrack" ? "active" : ""}
+          href="#ekotrack"
+        >
           <FolderKanban size={19} />
           Compromisos
         </a>
-        <a className={page === "webhooklab" ? "active" : ""} href="#webhooklab">
+        <a
+          aria-current={page === "webhooklab" ? "page" : undefined}
+          className={page === "webhooklab" ? "active" : ""}
+          href="#webhooklab"
+        >
           <Activity size={19} />
           Eventos e integraciones
         </a>
@@ -556,7 +610,9 @@ export default function App() {
             <button
               className="mobile-menu icon-button"
               onClick={() => setMenu(!menu)}
-              aria-label="Abrir menú"
+              aria-label={menu ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={menu}
+              aria-controls="workspace-navigation"
             >
               <Menu />
             </button>
@@ -595,9 +651,13 @@ export default function App() {
                 : "Datos ficticios · Los cambios de la demo duran hasta recargar la página."}
             </span>
             {live && (
-              <button onClick={() => run(refresh)} className="text-button">
-                <RefreshCw size={14} />
-                Actualizar
+              <button
+                disabled={busy || loading}
+                onClick={() => run(refresh)}
+                className="text-button"
+              >
+                <RefreshCw size={16} className={loading ? "is-spinning" : ""} />
+                {loading ? "Actualizando…" : "Actualizar"}
               </button>
             )}
           </div>
@@ -605,8 +665,8 @@ export default function App() {
             <div>
               <p className="eyebrow">
                 {page === "ekotrack"
-                  ? "GESTIÓN AMBIENTAL"
-                  : "OBSERVABILIDAD DE INTEGRACIONES"}
+                  ? "Gestión ambiental"
+                  : "Observabilidad de integraciones"}
               </p>
               <h1>
                 {page === "ekotrack"
@@ -646,367 +706,485 @@ export default function App() {
               </button>
             </div>
           )}
-          {page === "ekotrack" ? (
-            <>
-              <div className="metrics">
-                <Metric
-                  label="Compromisos"
-                  value={commitments.length}
-                  hint={"En " + projects.length + " proyectos"}
-                />
-                <Metric
-                  label="Cumplimiento"
-                  value={
-                    commitments.length
-                      ? Math.round((completed / commitments.length) * 100) + "%"
-                      : "—"
+          <div className="dashboard-content" aria-busy={loading} key={page}>
+            {loading ? (
+              <DashboardSkeleton />
+            ) : (
+              <>
+                <DashboardOverview
+                  kind={page}
+                  attention={
+                    page === "ekotrack"
+                      ? overdue
+                      : events.filter((e) => e.status === "failed").length
                   }
-                  hint={completed + " compromisos completados"}
-                  accent
-                />
-                <Metric
-                  label="En curso"
-                  value={
-                    commitments.filter((item) => item.status === "in_progress")
-                      .length
+                  onFilter={showFilter}
+                  segments={
+                    page === "ekotrack"
+                      ? [
+                          {
+                            label: "Completados",
+                            value: completed,
+                            color: "#6bdfba",
+                            filter: "completed",
+                          },
+                          {
+                            label: "En curso",
+                            value: commitments.filter(
+                              (c) => c.status === "in_progress",
+                            ).length,
+                            color: "#88bfff",
+                            filter: "in_progress",
+                          },
+                          {
+                            label: "Pendientes",
+                            value: commitments.filter(
+                              (c) => c.status === "pending",
+                            ).length,
+                            color: "#ebc582",
+                            filter: "pending",
+                          },
+                        ]
+                      : [
+                          {
+                            label: "Procesados",
+                            value: events.filter(
+                              (e) => e.status === "delivered",
+                            ).length,
+                            color: "#6bdfba",
+                            filter: "delivered",
+                          },
+                          {
+                            label: "Reintentos",
+                            value: events.filter((e) => e.status === "retrying")
+                              .length,
+                            color: "#88bfff",
+                            filter: "retrying",
+                          },
+                          {
+                            label: "Pendientes",
+                            value: events.filter((e) => e.status === "pending")
+                              .length,
+                            color: "#ebc582",
+                            filter: "pending",
+                          },
+                          {
+                            label: "Fallidos",
+                            value: events.filter((e) => e.status === "failed")
+                              .length,
+                            color: "#ffaaa3",
+                            filter: "failed",
+                          },
+                        ]
                   }
-                  hint="Trabajo en progreso"
                 />
-                <Metric
-                  label="Vencidos"
-                  value={overdue}
-                  hint={overdue ? "Requieren tu atención" : "Todo al día"}
-                />
-              </div>
-              <div className="section-heading">
-                <h2>
-                  Tus proyectos <span>{projects.length}</span>
-                </h2>
-                <button
-                  className="text-button"
-                  onClick={() => setModal("project")}
-                >
-                  <Plus size={16} />
-                  Crear proyecto
-                </button>
-              </div>
-              <div className="project-grid">
-                {projects.map((p, i) => {
-                  const items = commitments.filter(
-                    (item) => item.project === p.id,
-                  );
-                  const done = items.filter(
-                    (item) => item.status === "completed",
-                  ).length;
-                  return (
-                    <button
-                      key={p.id}
-                      className={
-                        "project-card " +
-                        (projectFilter === String(p.id) ? "selected" : "")
-                      }
-                      onClick={() =>
-                        setProjectFilter(
-                          projectFilter === String(p.id) ? "all" : String(p.id),
-                        )
-                      }
-                    >
-                      <div>
-                        <span className={"project-symbol symbol-" + (i % 3)}>
-                          <Leaf size={20} />
-                        </span>
-                        <ChevronRight size={17} />
-                      </div>
-                      <h3>{p.name}</h3>
-                      <p>{p.location}</p>
-                      <div className="progress">
-                        <i
-                          style={{
-                            width:
-                              (items.length ? (done / items.length) * 100 : 0) +
-                              "%",
-                          }}
-                        />
-                      </div>
-                      <footer>
-                        <span>
-                          {done} de {items.length} completados
-                        </span>
-                        <strong>
-                          {items.length
-                            ? Math.round((done / items.length) * 100)
-                            : 0}
-                          %
-                        </strong>
-                      </footer>
-                    </button>
-                  );
-                })}
-              </div>
-              <section className="table-panel">
-                <div className="table-title">
-                  <h2>Compromisos</h2>
-                  <span>{filtered.length} resultados</span>
-                </div>
-                <div className="toolbar">
-                  <div className="tabs">
-                    {[
-                      ["all", "Todos"],
-                      ["pending", "Pendientes"],
-                      ["in_progress", "En curso"],
-                      ["completed", "Completados"],
-                      ["overdue", "Vencidos"],
-                    ].map(([v, l]) => (
-                      <button
-                        key={v}
-                        className={filter === v ? "selected" : ""}
-                        onClick={() => setFilter(v)}
-                      >
-                        {l}
-                      </button>
-                    ))}
-                  </div>
-                  <label className="search">
-                    <Search size={17} />
-                    <input
-                      aria-label="Buscar compromisos"
-                      placeholder="Buscar compromiso…"
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                    />
-                  </label>
-                </div>
-                {projectFilter !== "all" && (
-                  <button
-                    className="filter-chip"
-                    onClick={() => setProjectFilter("all")}
-                  >
-                    {projects.find((p) => String(p.id) === projectFilter)?.name}
-                    <X size={13} />
-                  </button>
-                )}
-                <div className="table-scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Compromiso / proyecto</th>
-                        <th>Responsable</th>
-                        <th>Vencimiento</th>
-                        <th>Estado</th>
-                        <th>Prioridad</th>
-                        <th>
-                          <span className="sr-only">Detalle</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filtered.map((item) => (
-                        <tr key={item.id}>
-                          <td>
-                            <button
-                              className="row-title"
-                              onClick={() => setSelectedCommitment(item.id)}
-                            >
-                              {item.title}
-                            </button>
-                            <small>{item.project_name}</small>
-                          </td>
-                          <td>
-                            <span className="person">
-                              <span>
-                                {item.assignee_name?.slice(0, 1) || "U"}
-                              </span>
-                              {item.assignee_name}
-                            </span>
-                          </td>
-                          <td className={isOverdue(item) ? "overdue" : ""}>
-                            {formatDate(item.due_date)}
-                            {isOverdue(item) && <small>Vencido</small>}
-                          </td>
-                          <td>
-                            <Badge status={item.status} />
-                          </td>
-                          <td>
-                            <span className={"priority " + item.priority}>
-                              {
-                                { high: "Alta", medium: "Media", low: "Baja" }[
-                                  item.priority
-                                ]
-                              }
-                            </span>
-                          </td>
-                          <td>
-                            <button
-                              className="icon-button"
-                              aria-label={"Ver " + item.title}
-                              onClick={() => setSelectedCommitment(item.id)}
-                            >
-                              <ChevronRight size={18} />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                {!filtered.length && (
-                  <Empty text="No hay compromisos que coincidan con tu búsqueda." />
-                )}
-              </section>
-            </>
-          ) : (
-            <>
-              <div className="metrics">
-                <Metric
-                  label="Eventos recibidos"
-                  value={events.length}
-                  hint={"En " + endpoints.length + " endpoints"}
-                />
-                <Metric
-                  label="Procesados"
-                  value={events.filter((e) => e.status === "delivered").length}
-                  hint="Confirmados por el simulador"
-                  accent
-                />
-                <Metric
-                  label="En espera o reintento"
-                  value={
-                    events.filter((e) =>
-                      ["pending", "retrying"].includes(e.status),
-                    ).length
-                  }
-                  hint="Hasta 5 intentos por evento"
-                />
-                <Metric
-                  label="Fallidos"
-                  value={events.filter((e) => e.status === "failed").length}
-                  hint="Intentos agotados"
-                />
-              </div>
-              <div className="section-heading">
-                <h2>
-                  Endpoints <span>{endpoints.length}</span>
-                </h2>
-                <button
-                  className="text-button"
-                  onClick={() => setModal("endpoint")}
-                >
-                  <Plus size={16} />
-                  Crear endpoint
-                </button>
-              </div>
-              <div className="endpoint-list">
-                {endpoints.map((en) => (
-                  <div className="endpoint" key={en.id}>
-                    <span className="endpoint-icon">
-                      <Workflow size={20} />
-                    </span>
-                    <div>
-                      <strong>{en.name}</strong>
-                      <code>
-                        {live
-                          ? "/api/v1/webhooklab/ingress/" + en.id + "/"
-                          : "Simulador local · " + en.id}
-                      </code>
+                {page === "ekotrack" ? (
+                  <>
+                    <div className="metrics">
+                      <Metric
+                        label="Compromisos"
+                        value={commitments.length}
+                        hint={"En " + projects.length + " proyectos"}
+                      />
+                      <Metric
+                        label="Cumplimiento"
+                        value={
+                          commitments.length
+                            ? Math.round(
+                                (completed / commitments.length) * 100,
+                              ) + "%"
+                            : "—"
+                        }
+                        hint={completed + " compromisos completados"}
+                        accent
+                      />
+                      <Metric
+                        label="En curso"
+                        value={
+                          commitments.filter(
+                            (item) => item.status === "in_progress",
+                          ).length
+                        }
+                        hint="Trabajo en progreso"
+                      />
+                      <Metric
+                        label="Vencidos"
+                        value={overdue}
+                        hint={overdue ? "Requieren tu atención" : "Todo al día"}
+                      />
                     </div>
-                    <span className="badge delivered">Activo</span>
-                  </div>
-                ))}
-              </div>
-              <section className="table-panel">
-                <div className="table-title">
-                  <h2>Registro de eventos</h2>
-                  <span>
-                    {live ? "Actualización cada 5 s" : "Proveedor simulado"}
-                  </span>
-                </div>
-                <div className="toolbar">
-                  <div className="tabs">
-                    {[
-                      ["all", "Todos"],
-                      ["delivered", "Procesados"],
-                      ["retrying", "Reintentos"],
-                      ["failed", "Fallidos"],
-                    ].map(([v, l]) => (
+                    <div className="section-heading">
+                      <h2>
+                        Tus proyectos <span>{projects.length}</span>
+                      </h2>
                       <button
-                        key={v}
-                        className={filter === v ? "selected" : ""}
-                        onClick={() => setFilter(v)}
+                        className="text-button"
+                        onClick={() => setModal("project")}
                       >
-                        {l}
+                        <Plus size={16} />
+                        Crear proyecto
                       </button>
-                    ))}
-                  </div>
-                  <label className="search">
-                    <Search size={17} />
-                    <input
-                      aria-label="Buscar eventos"
-                      placeholder="Buscar evento…"
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                    />
-                  </label>
-                </div>
-                <div className="table-scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Evento / identificador</th>
-                        <th>Endpoint</th>
-                        <th>Recibido</th>
-                        <th>Estado</th>
-                        <th>Intentos</th>
-                        <th>
-                          <span className="sr-only">Detalle</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredEvents.map((item) => (
-                        <tr key={item.id}>
-                          <td>
+                    </div>
+                    <div className="project-grid">
+                      {projects.map((p, i) => {
+                        const items = commitments.filter(
+                          (item) => item.project === p.id,
+                        );
+                        const done = items.filter(
+                          (item) => item.status === "completed",
+                        ).length;
+                        return (
+                          <button
+                            key={p.id}
+                            aria-pressed={projectFilter === String(p.id)}
+                            className={
+                              "project-card " +
+                              (projectFilter === String(p.id) ? "selected" : "")
+                            }
+                            onClick={() =>
+                              setProjectFilter(
+                                projectFilter === String(p.id)
+                                  ? "all"
+                                  : String(p.id),
+                              )
+                            }
+                          >
+                            <div>
+                              <span
+                                className={"project-symbol symbol-" + (i % 3)}
+                              >
+                                <Leaf size={20} />
+                              </span>
+                              <ChevronRight size={17} />
+                            </div>
+                            <h3>{p.name}</h3>
+                            <p>{p.location}</p>
+                            <div className="progress">
+                              <i
+                                style={{
+                                  width:
+                                    (items.length
+                                      ? (done / items.length) * 100
+                                      : 0) + "%",
+                                }}
+                              />
+                            </div>
+                            <footer>
+                              <span>
+                                {done} de {items.length} completados
+                              </span>
+                              <strong>
+                                {items.length
+                                  ? Math.round((done / items.length) * 100)
+                                  : 0}
+                                %
+                              </strong>
+                            </footer>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <section
+                      id="records"
+                      tabIndex={-1}
+                      className="table-panel"
+                      aria-label="Registro de compromisos"
+                    >
+                      <div className="table-title">
+                        <h2>Compromisos</h2>
+                        <span>{filtered.length} resultados</span>
+                      </div>
+                      <div className="toolbar">
+                        <div className="tabs">
+                          {[
+                            ["all", "Todos"],
+                            ["pending", "Pendientes"],
+                            ["in_progress", "En curso"],
+                            ["completed", "Completados"],
+                            ["overdue", "Vencidos"],
+                          ].map(([v, l]) => (
                             <button
-                              className="row-title mono"
-                              onClick={() => setSelectedEvent(item.id)}
+                              key={v}
+                              aria-pressed={filter === v}
+                              className={filter === v ? "selected" : ""}
+                              onClick={() => setFilter(v)}
                             >
-                              {item.event_type}
+                              {l}
                             </button>
-                            <small className="mono">{item.external_id}</small>
-                          </td>
-                          <td>{item.endpoint_name}</td>
-                          <td>{formatDate(item.received_at)}</td>
-                          <td>
-                            <Badge status={item.status} />
-                          </td>
-                          <td>{item.attempt_count} / 5</td>
-                          <td>
-                            <button
-                              className="icon-button"
-                              aria-label={"Inspeccionar " + item.external_id}
-                              onClick={() => setSelectedEvent(item.id)}
-                            >
-                              <ChevronRight size={18} />
-                            </button>
-                          </td>
-                        </tr>
+                          ))}
+                        </div>
+                        <label className="search">
+                          <Search size={17} />
+                          <input
+                            aria-label="Buscar compromisos"
+                            placeholder="Buscar compromiso…"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                          />
+                        </label>
+                      </div>
+                      {projectFilter !== "all" && (
+                        <button
+                          className="filter-chip"
+                          onClick={() => setProjectFilter("all")}
+                        >
+                          {
+                            projects.find((p) => String(p.id) === projectFilter)
+                              ?.name
+                          }
+                          <X size={13} />
+                        </button>
+                      )}
+                      <div className="table-scroll">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Compromiso / proyecto</th>
+                              <th>Responsable</th>
+                              <th>Vencimiento</th>
+                              <th>Estado</th>
+                              <th>Prioridad</th>
+                              <th>
+                                <span className="sr-only">Detalle</span>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {filtered.map((item) => (
+                              <tr key={item.id}>
+                                <td>
+                                  <button
+                                    className="row-title"
+                                    onClick={() =>
+                                      setSelectedCommitment(item.id)
+                                    }
+                                  >
+                                    {item.title}
+                                  </button>
+                                  <small>{item.project_name}</small>
+                                </td>
+                                <td>
+                                  <span className="person">
+                                    <span>
+                                      {item.assignee_name?.slice(0, 1) || "U"}
+                                    </span>
+                                    {item.assignee_name}
+                                  </span>
+                                </td>
+                                <td
+                                  className={isOverdue(item) ? "overdue" : ""}
+                                >
+                                  {formatDate(item.due_date)}
+                                  {isOverdue(item) && <small>Vencido</small>}
+                                </td>
+                                <td>
+                                  <Badge status={item.status} />
+                                </td>
+                                <td>
+                                  <span className={"priority " + item.priority}>
+                                    {
+                                      {
+                                        high: "Alta",
+                                        medium: "Media",
+                                        low: "Baja",
+                                      }[item.priority]
+                                    }
+                                  </span>
+                                </td>
+                                <td>
+                                  <button
+                                    className="icon-button"
+                                    aria-label={"Ver " + item.title}
+                                    onClick={() =>
+                                      setSelectedCommitment(item.id)
+                                    }
+                                  >
+                                    <ChevronRight size={18} />
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      {!filtered.length && (
+                        <Empty text="No hay compromisos que coincidan con tu búsqueda." />
+                      )}
+                    </section>
+                  </>
+                ) : (
+                  <>
+                    <div className="metrics">
+                      <Metric
+                        label="Eventos recibidos"
+                        value={events.length}
+                        hint={"En " + endpoints.length + " endpoints"}
+                      />
+                      <Metric
+                        label="Procesados"
+                        value={
+                          events.filter((e) => e.status === "delivered").length
+                        }
+                        hint="Confirmados por el simulador"
+                        accent
+                      />
+                      <Metric
+                        label="En espera o reintento"
+                        value={
+                          events.filter((e) =>
+                            ["pending", "retrying"].includes(e.status),
+                          ).length
+                        }
+                        hint="Hasta 5 intentos por evento"
+                      />
+                      <Metric
+                        label="Fallidos"
+                        value={
+                          events.filter((e) => e.status === "failed").length
+                        }
+                        hint="Intentos agotados"
+                      />
+                    </div>
+                    <div className="section-heading">
+                      <h2>
+                        Endpoints <span>{endpoints.length}</span>
+                      </h2>
+                      <button
+                        className="text-button"
+                        onClick={() => setModal("endpoint")}
+                      >
+                        <Plus size={16} />
+                        Crear endpoint
+                      </button>
+                    </div>
+                    <div className="endpoint-list">
+                      {endpoints.map((en) => (
+                        <div className="endpoint" key={en.id}>
+                          <span className="endpoint-icon">
+                            <Workflow size={20} />
+                          </span>
+                          <div>
+                            <strong>{en.name}</strong>
+                            <code>
+                              {live
+                                ? "/api/v1/webhooklab/ingress/" + en.id + "/"
+                                : "Simulador local · " + en.id}
+                            </code>
+                          </div>
+                          <span className="badge delivered">Activo</span>
+                        </div>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
-                {!filteredEvents.length && (
-                  <Empty text="No hay eventos que coincidan con tu búsqueda." />
+                    </div>
+                    <section
+                      id="records"
+                      tabIndex={-1}
+                      className="table-panel"
+                      aria-label="Registro de eventos"
+                    >
+                      <div className="table-title">
+                        <h2>Registro de eventos</h2>
+                        <span>
+                          {live
+                            ? "Actualización cada 5 s"
+                            : "Proveedor simulado"}
+                        </span>
+                      </div>
+                      <div className="toolbar">
+                        <div className="tabs">
+                          {[
+                            ["all", "Todos"],
+                            ["delivered", "Procesados"],
+                            ["retrying", "Reintentos"],
+                            ["pending", "Pendientes"],
+                            ["failed", "Fallidos"],
+                          ].map(([v, l]) => (
+                            <button
+                              key={v}
+                              aria-pressed={filter === v}
+                              className={filter === v ? "selected" : ""}
+                              onClick={() => setFilter(v)}
+                            >
+                              {l}
+                            </button>
+                          ))}
+                        </div>
+                        <label className="search">
+                          <Search size={17} />
+                          <input
+                            aria-label="Buscar eventos"
+                            placeholder="Buscar evento…"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                          />
+                        </label>
+                      </div>
+                      <div className="table-scroll">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Evento / identificador</th>
+                              <th>Endpoint</th>
+                              <th>Recibido</th>
+                              <th>Estado</th>
+                              <th>Intentos</th>
+                              <th>
+                                <span className="sr-only">Detalle</span>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {filteredEvents.map((item) => (
+                              <tr key={item.id}>
+                                <td>
+                                  <button
+                                    className="row-title mono"
+                                    onClick={() => setSelectedEvent(item.id)}
+                                  >
+                                    {item.event_type}
+                                  </button>
+                                  <small className="mono">
+                                    {item.external_id}
+                                  </small>
+                                </td>
+                                <td>{item.endpoint_name}</td>
+                                <td>{formatDate(item.received_at)}</td>
+                                <td>
+                                  <Badge status={item.status} />
+                                </td>
+                                <td>{item.attempt_count} / 5</td>
+                                <td>
+                                  <button
+                                    className="icon-button"
+                                    aria-label={
+                                      "Inspeccionar " + item.external_id
+                                    }
+                                    onClick={() => setSelectedEvent(item.id)}
+                                  >
+                                    <ChevronRight size={18} />
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      {!filteredEvents.length && (
+                        <Empty text="No hay eventos que coincidan con tu búsqueda." />
+                      )}
+                    </section>
+                    <div className="technical-note">
+                      <ShieldCheck size={20} />
+                      <p>
+                        El backend valida firmas HMAC y deduplica por endpoint e
+                        identificador. El proveedor es simulado: no se envían
+                        peticiones a servicios externos.
+                      </p>
+                    </div>
+                  </>
                 )}
-              </section>
-              <div className="technical-note">
-                <ShieldCheck size={20} />
-                <p>
-                  El backend valida firmas HMAC y deduplica por endpoint e
-                  identificador. El proveedor es simulado: no se envían
-                  peticiones a servicios externos.
-                </p>
-              </div>
-            </>
-          )}
+              </>
+            )}
+          </div>
           <footer className="workspace-footer">
             <span>Construido por Felipe Sariego</span>
             <a href="#portfolio">
